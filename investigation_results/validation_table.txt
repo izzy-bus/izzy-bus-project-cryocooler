@@ -1,0 +1,47 @@
+
+Group      Check                                                                                Value     Limit  Result
+------------------------------------------------------------------------------------------------------------------------
+Stirling   cycle closure  |sum Q - sum W| / (|sum Q|+|sum W|)                               5.939e-16   1.0e-12  PASS  200 random cases
+Stirling   cycle internal-energy change  sum dU  [J]                                        0.000e+00   1.0e-18  PASS  
+Stirling   cycle entropy change  sum dS  [J/K]                                              4.337e-19   1.0e-18  PASS  
+Stirling   per-cycle balance  Q_cold + W = Q_hot  (rel.)                                    2.376e-15   1.0e-12  PASS  with regenerator loss
+Stirling   helium mass from P V /(R T) along path (rel. dev.)                               4.441e-16   1.0e-12  PASS  mass constant, gas law holds
+Stirling   max (COP - COP_Carnot) over 3000 cases  (must be <= 0)                           0.000e+00   0.0e+00  PASS  second-law bound
+Stirling   eps=1, eta=1: |COP - Carnot|                                                     0.000e+00   1.0e-12  PASS  limiting case
+Stirling   r -> 1: per-cycle cooling [J]                                                    1.122e-13   1.0e-12  PASS  limiting case: no cooling
+Peltier    |Q_h - Q_c - P| / (|Q_h|+|Q_c|+|P|)  (2000 random cases)                         1.569e-15   1.0e-12  PASS  first law
+Peltier    I = 0: |Q_c + K dT|  [W]                                                         0.000e+00   1.0e-12  PASS  pure conduction
+Peltier    Q_c(I_opt) is the maximum (violation, W)                                         0.000e+00   0.0e+00  PASS  
+Peltier    dT_max vs closed form 1/2 Z Tc^2  [K]                                            2.842e-14   1.0e-08  PASS  dT_max(300 K) = 68.5 K
+Peltier    ZT(120 K)/ZT(300 K)  (must be < 0.3: cryogenic collapse)                         1.398e-01   3.0e-01  PASS  ZT 0.87 -> 0.12; dT_max(120 K) = 6.3 K
+Transient  system energy balance rel. error - PI trim, 3 orbits                             0.000e+00   1.0e-09  PASS  stored -77.5 kJ vs net in -77.5 kJ
+Transient  detector node  C dT = int(Q)dt  rel. error - PI trim, 3 orbits                   2.615e-05   1.0e-03  PASS  trapezoid on 3000 pts
+Transient  system energy balance rel. error - Quiet window (Stirling off)                   1.613e-15   1.0e-09  PASS  stored -72.9 kJ vs net in -72.9 kJ
+Transient  system energy balance rel. error - Fixed Peltier current                         3.253e-16   1.0e-09  PASS  stored -46.3 kJ vs net in -46.3 kJ
+Transient  system energy balance rel. error - Saturated PI (u=1)                            1.395e-15   1.0e-09  PASS  stored -38.4 kJ vs net in -38.4 kJ
+Numerics   max |T_det(3 h) - ref| for rtol=1e-8, all 4 methods  [K]                         9.239e-08   1.0e-04  PASS  ref = 120.00319 K (Radau, rtol 1e-11)
+Numerics   max |T_det(3 h) - ref| for rtol=1e-4, all 4 methods  [K]                         2.814e-03   5.0e-02  PASS  loosest tolerance still stable
+Numerics   output-sampling independence  [K]                                                0.000e+00   1.0e-06  PASS  20 vs 3000 output points
+Transient  long-run ODE vs algebraic steady state (Stirling on)  [K]                        1.251e-12   1.0e-03  PASS  dT/dt = 0 solved with fsolve
+Transient  long-run ODE vs algebraic steady state (Stirling off)  [K]                       1.182e-11   1.0e-03  PASS  dT/dt = 0 solved with fsolve
+Assumption cycle period / detector time constant                                            3.033e-04   1.0e-02  PASS  20 ms vs 66 s  -> cycle-averaging valid
+Assumption mean sunlit fraction vs 1 - eclipse fraction                                     1.850e-06   1.0e-02  PASS  
+Controller PI steady-state offset |T_det - T_set| (u=0.4)  [K]                              2.767e-04   5.0e-02  PASS  integral action removes offset
+Piston     closed integral of P dV over the animated motion vs m R (Th-Tc) ln r  (rel.)     2.024e-09   1.0e-06  PASS  151.1723 vs 151.1723 mJ/cycle
+Piston     gas law P V = m R T at 3601 phases (max rel. deviation)                          2.220e-16   1.0e-12  PASS  
+Piston     volume stays within [V_min, V_max]  (violation, m3)                              0.000e+00   1.0e-15  PASS  
+Piston     motion is continuous: max volume step per 0.1 deg / swept volume                 2.222e-03   1.0e-02  PASS  no jumps
+Piston     kinematics hit cycle state points 1-4 (T, V, P, S)  (max rel. deviation)         0.000e+00   1.0e-12  PASS  animation tied to P-V / T-S diagram
+Piston     entropy returns to start after one cycle  [J/K]                                  0.000e+00   1.0e-15  PASS  
+Gas        P_max(t) equals state-4 pressure from the cycle model (rel.)                     0.000e+00   1.0e-12  PASS  
+Gas        helium mass recomputed from gas law over the whole run (max rel. deviation)      4.441e-16   1.0e-12  PASS  closed system: constant by construction
+Warnings   healthy run raises no warnings (count)                                           0.000e+00   0.0e+00  PASS  
+Warnings   detects: negative Stirling net cooling  (0 = detected)                           0.000e+00   0.0e+00  PASS  
+Warnings   detects: COP above Carnot (model error)  (0 = detected)                          0.000e+00   0.0e+00  PASS  
+Warnings   detects: Peltier dT above dT_max  (0 = detected)                                 0.000e+00   0.0e+00  PASS  
+Warnings   detects: cold tip warmer than radiator  (0 = detected)                           0.000e+00   0.0e+00  PASS  
+Warnings   detects: Peltier current saturation  (0 = detected)                              0.000e+00   0.0e+00  PASS  
+Warnings   detects: detector not holding setpoint at u = 0.2  (0 = detected)                0.000e+00   0.0e+00  PASS  
+Warnings   default free-play run raises no warnings (count)                                 0.000e+00   0.0e+00  PASS  
+------------------------------------------------------------------------------------------------------------------------
+42/42 checks passed

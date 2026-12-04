@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
 from matplotlib import cm, colors
 
-from .stirling import StirlingParams
+from .stirling import StirlingParams, cycle_energies
 from . import piston as PK
 from .peltier import PeltierParams
 from .transient import SystemParams, Scenario, simulate, time_to_reach, _trapz
@@ -175,6 +175,22 @@ def draw_system(ax, p, res, k, phase=0.0, T_lo=None, T_hi=None):
                            f"{kin['T']:.0f} K (leg {kin['leg']})", ha="center", fontsize=7.5)
     else:
         ax.text(4.6, 1.05, "P_el = 0.00 W", ha="center", fontsize=8)
+
+    # Regenerator: a fixed hatched matrix at the cold end of the Stirling box (just beyond the displacer's
+    # travel).  Colour = mean of cold-tip and radiator temperature.  Its effect in the model is the
+    # eps_reg loss term L = (1 - eps_reg) m c_v (T_h - T_c) per cycle, converted to watts below.
+    sp = p.stirling
+    Tm = 0.5 * (g("T_tip") + g("T_rad"))
+    ax.add_patch(Rectangle((5.8, 1.3), 0.3, 1.4, fc=_CMAP(norm(Tm)) if on else "#cccccc",
+                           ec="k", lw=1.2, hatch="////", zorder=4))
+    ax.text(5.95, 2.78, "regenerator", ha="center", va="bottom", fontsize=7, color="#333")
+    e = cycle_energies(sp, g("T_tip"), g("T_rad"))
+    L_W = 0.0
+    if on and float(e["W_gas"]) > 0:
+        f_run = max(g("P_s") - sp.P_overhead, 0.0) * sp.eta_mech / float(e["W_gas"])   # cycles per second
+        L_W = float(e["L_reg"]) * f_run
+    ax.text(3.3, 0.8, f"regenerator: effectiveness = {sp.eps_reg:.3f}, internal loss L = {L_W:.2f} W "
+                      "(subtracted from the cooling at the tip)", ha="left", fontsize=7.5, color="#333")
 
     _arrow(ax, (3.1, 2.1), (2.3, 2.1), g("Qrej_s"), qref, "rej", "#b22222", (0, 0.1))
     _arrow(ax, (6.7, 1.75), (6.1, 1.75), g("Qc_s"), qref, "", "#1f5fa8", (0, -0.4))
